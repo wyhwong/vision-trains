@@ -86,6 +86,19 @@ repos:
 
 - repo: local
   hooks:
+  - id: pyproject-version-export
+    name: pyproject-version-export
+    language: system
+    types: [ python ]
+    pass_filenames: false
+    always_run: true
+    verbose: true
+    entry: bash -c '
+        uv run python -c "import tomllib; print(tomllib.load(open(\"src/pyproject.toml\",\"rb\"))[\"project\"][\"version\"])" > VERSION
+      '
+
+- repo: local
+  hooks:
   - id: pytest
     name: pytest
     entry: uv run --directory ./src pytest
@@ -98,16 +111,3 @@ repos:
     pass_filenames: false
     always_run: true
     verbose: true
-
-- repo: local
-  hooks:
-  - id: pyproject-version-export
-    name: pyproject-version-export
-    language: system
-    types: [ python ]
-    pass_filenames: false
-    always_run: true
-    verbose: true
-    entry: bash -c '
-        uv run python -c "import tomllib; print(tomllib.load(open(\"src/pyproject.toml\",\"rb\"))[\"project\"][\"version\"])" > VERSION
-      '
