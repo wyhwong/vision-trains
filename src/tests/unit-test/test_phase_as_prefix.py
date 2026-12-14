@@ -1,4 +1,4 @@
-from classifier_trains.schemas.constants import Phase
+from vision_trains.constants import Phase
 
 
 def test_phase_as_a_prefix():

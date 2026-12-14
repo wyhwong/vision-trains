@@ -1,0 +1,26 @@
+task: detection
+enable_training: false
+enable_evaluation: true
+
+dataloader:
+  batch_size: 2
+
+preprocessing:
+  mean: [0.7316781282424927, 0.7345460057258606, 0.7195928692817688]
+  std: [0.20845797657966614, 0.21609854698181152, 0.22405746579170227]
+  resize_config:
+    width: 64
+    height: 64
+
+evaluation:
+  name: detection-experiment
+  evalset_dir: ./tests/test_detection_dataset/
+  device: cpu
+  precision: 32
+  score_threshold: 0.5
+  iou_threshold: 0.5
+  models:
+    - backbone: ssdlite320_mobilenet_v3_large
+      num_classes: 2
+      weights: null
+      checkpoint_path: null

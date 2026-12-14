@@ -20,7 +20,7 @@ preprocessing:
 model:
   backbone: squeezenet1_0
   num_classes: 2
-  weights: DEFAULT
+  weights: null
   checkpoint_path: null
 
 training:

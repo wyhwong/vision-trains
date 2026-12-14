@@ -1,0 +1,43 @@
+task: detection
+enable_training: true
+enable_evaluation: false
+
+dataloader:
+  batch_size: 2
+
+preprocessing:
+  mean: [0.7316781282424927, 0.7345460057258606, 0.7195928692817688]
+  std: [0.20845797657966614, 0.21609854698181152, 0.22405746579170227]
+  resize_config:
+    width: 64
+    height: 64
+  spatial_config:
+    hflip_prob: 0.5
+    vflip_prob: 0.2
+    max_rotate_in_degree: 0
+    allow_center_crop: false
+    allow_random_crop: false
+
+model:
+  backbone: ssdlite320_mobilenet_v3_large
+  num_classes: 2
+  weights: null
+  checkpoint_path: null
+
+training:
+  name: detection-experiment
+  num_epochs: 1
+  device: cpu
+  precision: 32
+  criterion: loss
+  trainset_dir: ./tests/test_detection_dataset/
+  valset_dir: ./tests/test_detection_dataset/
+  scheduler:
+    name: step
+    step_size: 30
+    gamma: 0.1
+  optimizer:
+    name: adamw
+    lr: 1e-4
+    weight_decay: 0.0001
+    betas: [0.9, 0.999]

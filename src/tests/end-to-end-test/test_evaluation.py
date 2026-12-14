@@ -1,48 +1,41 @@
 import os
+from pathlib import Path
 
 import pytest
 
-from classifier_trains.core import ModelInterface
-from classifier_trains.schemas.pipeline import PipelineConfig
-from classifier_trains.utils.file import load_yml
+from vision_trains.core import ModelInterface
+from vision_trains.data_structures.configs import PipelineConfig
+from vision_trains.utils.file import load_yml
 
 
 @pytest.fixture(name="config")
 def config_path_fixture() -> PipelineConfig:
-    """Return the default configuration path"""
+    """Return the default configuration path."""
 
-    config_path = f"{os.path.dirname(os.path.dirname(__file__))}/test_data/pipeline_config_only_eval.yml"
+    tests_dir = os.path.dirname(os.path.dirname(__file__))
+    config_path = f"{tests_dir}/test_data/pipeline_config_only_eval.yml"
     content = load_yml(config_path)
 
-    # NOTE: Here we Fix the path of the dataset
-    content["evaluation"]["evalset_dir"] = f"{os.path.dirname(os.path.dirname(__file__))}/test_dataset/"
+    content["evaluation"]["evalset_dir"] = f"{tests_dir}/test_dataset/"
 
     return PipelineConfig(**content)
 
 
-def test_evaluation(config: PipelineConfig) -> None:
-    """Test the evaluation function"""
+def test_evaluation(config: PipelineConfig, tmp_path: Path) -> None:
+    """Test the evaluation function."""
 
+    output_dir = str(tmp_path / "output")
     model_interface = ModelInterface(preprocessing_config=config.preprocessing)
 
     model_interface.evaluate(
-        evaluation_config=config.evaluation,
+        evaluation_config=config.evaluation,  # type: ignore[arg-type]
         dataloader_config=config.dataloader,
-        output_dir="output",
+        output_dir=output_dir,
     )
 
-    # Check if the output directory is created
-    assert os.path.exists(f"output/eval-{config.evaluation.name}")
-    # Suppose we have folder inside the output directory indicating the version
-    # In that folder, we should have:
-    # - evaluation.yml
-    # - hparams.yml
-    # - a file with tensorboard logs (with random name)
-    version = os.listdir(f"output/eval-{config.evaluation.name}")[0]
-    assert len(os.listdir(f"output/eval-{config.evaluation.name}/{version}")) == 3
-    assert os.path.exists(f"output/eval-{config.evaluation.name}/{version}/evaluation.yml")
-    assert os.path.exists(f"output/eval-{config.evaluation.name}/{version}/hparams.yaml")
-
-    # Clean up the output directory
-    os.system("rm -rf output")
-    assert not os.path.exists("output")
+    dirpath = f"{output_dir}/eval-{config.evaluation.name}"  # type: ignore[union-attr]
+    assert os.path.exists(dirpath)
+    version = os.listdir(dirpath)[0]
+    assert len(os.listdir(f"{dirpath}/{version}")) == 3
+    assert os.path.exists(f"{dirpath}/{version}/evaluation.yml")
+    assert os.path.exists(f"{dirpath}/{version}/hparams.yaml")

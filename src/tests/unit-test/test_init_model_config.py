@@ -2,7 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from classifier_trains.schemas import config, constants
+from vision_trains import constants
+from vision_trains.data_structures import configs as config
 
 
 def test_init_model_config():
@@ -18,19 +19,18 @@ def test_init_model_config():
         assert c
 
 
-def test_init_model_config_with_checkpoint_path():
+def test_init_model_config_with_checkpoint_path(tmp_path: Path) -> None:
     """Test ModelConfig initialization with checkpoint path"""
 
-    Path("checkpoint.ckpt").touch()
+    ckpt = tmp_path / "checkpoint.ckpt"
+    ckpt.touch()
     c = config.ModelConfig(
         backbone=constants.ModelBackbone.RESNET18,
         num_classes=10,
         weights="DEFAULT",
-        checkpoint_path="checkpoint.ckpt",
+        checkpoint_path=str(ckpt),
     )
-    assert c
-
-    Path("checkpoint.ckpt").unlink()
+    assert c.checkpoint_path == str(ckpt)
 
 
 def test_init_model_config_failed_with_invalid_checkpoint_path():

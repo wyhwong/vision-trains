@@ -1,0 +1,133 @@
+[project]
+site_name = "vision-trains"
+site_url = "https://wyhwong.github.io/vision-trains/"
+site_description = "A YAML-driven PyTorch & Lightning framework for image classification and object detection."
+site_author = "wyhwong"
+copyright = "Copyright &copy; 2026 wyhwong"
+repo_url = "https://github.com/wyhwong/vision-trains"
+repo_name = "wyhwong/vision-trains"
+edit_uri = "edit/main/docs/"
+
+nav = [
+  { "Overview" = "index.md" },
+  { "Getting Started" = [
+    { "Installation" = "getting-started/installation.md" },
+    { "Quick Start" = "getting-started/quickstart.md" },
+  ] },
+  { "Tutorial" = [
+    { "Overview & Setup" = "tutorials/index.md" },
+    { "1. Dataset Preparation" = "tutorials/1-dataset.md" },
+    { "2. Training Models" = "tutorials/2-training.md" },
+    { "3. Evaluation, Error Analysis & TensorBoard" = "tutorials/3-evaluation-and-monitoring.md" },
+    { "4. Real-Time Deployment & Export" = "tutorials/4-deployment-and-export.md" },
+  ] },
+  { "Training & Guides" = [
+    { "Core Pipelines" = [
+      { "Visual Pipeline Configuration" = "guides/pipeline-configuration.md" },
+      { "Image Classification" = "guides/classification.md" },
+      { "Object Detection" = "guides/detection.md" },
+    ] },
+    { "Analysis & Optimization" = [
+      { "Explainability & Error Analysis" = "guides/diagnostics.md" },
+      { "TensorBoard & Profiling" = "guides/monitoring-and-profiling.md" },
+      { "Model Export" = "guides/export.md" },
+    ] },
+    { "Extensibility" = [
+      { "Plugin Registry" = "guides/plugin-registry.md" },
+    ] },
+  ] },
+  { "Deployment" = [
+    { "Overview & Live Viewers" = "guides/deployment/index.md" },
+    { "Deployment Modes" = [
+      { "1. Detector Only (Class-Mapped)" = "guides/deployment/detector-with-classes.md" },
+      { "2. Detector Only (Object-Only)" = "guides/deployment/detector-object-only.md" },
+      { "3. Detector + Classifier (Two-Stage)" = "guides/deployment/detector-and-classifier.md" },
+      { "4. Classifier Only (Full-Image)" = "guides/deployment/classifier-only.md" },
+    ] },
+    { "FastAPI Endpoints & Filters" = "guides/deployment/api-and-filters.md" },
+  ] },
+  { "Reference" = [
+    { "CLI Reference" = "reference/cli.md" },
+    { "Configuration Schema" = "reference/configuration.md" },
+    { "Python API Reference" = "reference/python-api.md" },
+    { "Architecture & UML" = "reference/architecture.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.annotate",
+  "content.code.copy",
+  "content.code.select",
+  "content.tabs.link",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[project.theme.icon]
+logo = "lucide/layers"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/wyhwong/vision-trains"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/python"
+link = "https://pypi.org/project/vision-trains/"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.arithmatex.generic = true
+pymdownx.betterem = {}
+pymdownx.caret = {}
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.magiclink = {}
+pymdownx.mark = {}
+pymdownx.smartsymbols = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tabbed.combine_header_slug = true
+pymdownx.tasklist.custom_checkbox = true
+pymdownx.tilde = {}

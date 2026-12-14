@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from classifier_trains.schemas import config
+from vision_trains.data_structures import configs as config
 
 
 @pytest.fixture(name="dataset_path")

@@ -1,4 +1,4 @@
-from classifier_trains.schemas.config import DataloaderConfig
+from vision_trains.data_structures.configs import DataloaderConfig
 
 
 def test_init_dataloader_config() -> None:

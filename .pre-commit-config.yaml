@@ -13,32 +13,32 @@ repos:
   - id: detect-private-key
 
 - repo: https://github.com/kynan/nbstripout
-  rev: 0.7.1
+  rev: 0.8.1
   hooks:
   - id: nbstripout
 
 - repo: https://github.com/psf/black
-  rev: 24.10.0
+  rev: 25.1.0
   hooks:
   - id: black
     args: [
       "--config", "./src/pyproject.toml",
       "src"
     ]
-    additional_dependencies: [ "black[toml]" ]
+    additional_dependencies: ["black[toml]"]
     always_run: true
     verbose: true
 
 - repo: https://github.com/pylint-dev/pylint
-  rev: v3.3.1
+  rev: v3.3.6
   hooks:
   - id: pylint
-    args: ["--rcfile", "./.pylintrc", "src"]
+    args: ["--rcfile", "./.pylintrc", "src/vision_trains"]
     always_run: true
     verbose: true
 
 - repo: https://github.com/pycqa/isort
-  rev: 5.13.2
+  rev: 6.0.1
   hooks:
   - id: isort
     args: [
@@ -46,12 +46,12 @@ repos:
       "--settings-path", "./src/pyproject.toml",
       "src"
     ]
-    additional_dependencies: [ "isort[toml]" ]
+    additional_dependencies: ["isort[toml]"]
     always_run: true
     verbose: true
 
 - repo: https://github.com/rubik/xenon
-  rev: v0.9.0
+  rev: v0.9.3
   hooks:
   - id: xenon
     args: [
@@ -64,26 +64,23 @@ repos:
     always_run: true
     verbose: true
 
-- repo: https://github.com/python-poetry/poetry
-  rev: 1.8.4
+- repo: https://github.com/astral-sh/uv-pre-commit
+  rev: 0.6.14
   hooks:
-  - id: poetry-check
-    args: ["-C", "./src"]
+  - id: uv-lock
+    args: ["--directory", "./src"]
     always_run: true
     verbose: true
-  - id: poetry-lock
-    args: ["-C", "./src"]
-  - id: poetry-export
+  - id: uv-export
     args: [
-      "-C", "./src",
-      "-f", "requirements.txt",
-      "-o", "./src/requirements.txt",
-      "--without-hashes"
+      "--directory", "./src",
+      "--no-hashes",
+      "--no-dev",
+      "--no-group", "docs",
+      "--no-group", "inference",
+      "--no-emit-project",
+      "-o", "requirements.txt"
     ]
-    always_run: true
-    verbose: true
-  - id: poetry-install
-    args: ["-C", "./src"]
     always_run: true
     verbose: true
 
@@ -91,14 +88,26 @@ repos:
   hooks:
   - id: pytest
     name: pytest
-    entry: pytest
+    entry: uv run --directory ./src pytest
     args: [
       "--disable-warnings",
-      "--cov=classifier_trains",
-      "--rootdir=./src"
+      "--cov=vision_trains"
     ]
-    language: python
+    language: system
     types: [python]
     pass_filenames: false
     always_run: true
     verbose: true
+
+- repo: local
+  hooks:
+  - id: pyproject-version-export
+    name: pyproject-version-export
+    language: system
+    types: [ python ]
+    pass_filenames: false
+    always_run: true
+    verbose: true
+    entry: bash -c '
+        uv run python -c "import tomllib; print(tomllib.load(open(\"src/pyproject.toml\",\"rb\"))[\"project\"][\"version\"])" > VERSION
+      '

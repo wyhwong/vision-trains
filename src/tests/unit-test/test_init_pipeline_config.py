@@ -2,7 +2,9 @@ import os
 
 import pytest
 
-from classifier_trains.schemas import config, constants, pipeline
+from vision_trains import constants
+from vision_trains.data_structures import configs as config
+from vision_trains.data_structures.configs import pipeline
 
 
 @pytest.fixture(name="dataset_path")
@@ -231,4 +233,74 @@ def test_init_pipeline_config_inconsistent_random_seed(
             preprocessing=preprocessing,
             training=training,
             evaluation=evaluation,
+        )
+
+
+def test_init_detection_pipeline_config(
+    dataloader: config.DataloaderConfig,
+    preprocessing: config.PreprocessingConfig,
+    training: config.TrainingConfig,
+    evaluation: config.EvaluationConfig,
+) -> None:
+    """Test PipelineConfig initialization for detection task."""
+
+    det_model = config.ModelConfig(
+        backbone=constants.ModelBackbone.FASTERRCNN_MOBILENET_V3_LARGE_320_FPN,
+        num_classes=2,
+        weights=None,
+    )
+    training.criterion = constants.Criterion.MAP
+    evaluation.models = [det_model]
+
+    c = pipeline.PipelineConfig(
+        task=constants.TaskType.DETECTION,
+        enable_training=True,
+        enable_evaluation=True,
+        model=det_model,
+        dataloader=dataloader,
+        preprocessing=preprocessing,
+        training=training,
+        evaluation=evaluation,
+    )
+    assert c.task is constants.TaskType.DETECTION
+
+
+def test_init_pipeline_config_rejects_mismatched_backbone_and_task(
+    model: config.ModelConfig,
+    dataloader: config.DataloaderConfig,
+    preprocessing: config.PreprocessingConfig,
+    training: config.TrainingConfig,
+) -> None:
+    """Test PipelineConfig rejects a classifier backbone when task is detection."""
+
+    with pytest.raises(ValueError):
+        pipeline.PipelineConfig(
+            task=constants.TaskType.DETECTION,
+            enable_training=True,
+            enable_evaluation=False,
+            model=model,
+            dataloader=dataloader,
+            preprocessing=preprocessing,
+            training=training,
+        )
+
+
+def test_init_pipeline_config_rejects_mismatched_criterion_and_task(
+    model: config.ModelConfig,
+    dataloader: config.DataloaderConfig,
+    preprocessing: config.PreprocessingConfig,
+    training: config.TrainingConfig,
+) -> None:
+    """Test PipelineConfig rejects mAP criterion when task is classification."""
+
+    training.criterion = constants.Criterion.MAP
+    with pytest.raises(ValueError):
+        pipeline.PipelineConfig(
+            task=constants.TaskType.CLASSIFICATION,
+            enable_training=True,
+            enable_evaluation=False,
+            model=model,
+            dataloader=dataloader,
+            preprocessing=preprocessing,
+            training=training,
         )

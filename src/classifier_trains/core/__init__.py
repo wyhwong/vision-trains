@@ -1,1 +1,0 @@
-from classifier_trains.core.interface import ModelInterface
