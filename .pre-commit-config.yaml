@@ -33,6 +33,7 @@ repos:
   rev: v3.3.6
   hooks:
   - id: pylint
+    language_version: python3.14
     args: ["--rcfile", "./.pylintrc", "src/vision_trains"]
     always_run: true
     verbose: true
