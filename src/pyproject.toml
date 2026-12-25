@@ -1,6 +1,6 @@
 [project]
 name = "vision-trains"
-version = "2.0.1"
+version = "2.0.2"
 description = "A PyTorch-based deep learning image classification and object detection training framework."
 readme = "README.md"
 license = "MIT"
