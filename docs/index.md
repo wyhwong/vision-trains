@@ -15,7 +15,7 @@
 - **Imbalanced Data & Regularization:** Built-in `FocalLoss`, label smoothing, automatic `class_weights`, inverse-frequency `WeightedRandomSampler`, MixUp, CutMix, and macro F1 checkpointing.
 - **Explainability & Error Analysis:** One-flag **Grad-CAM** visual heatmaps, per-class Precision-Recall curves, misclassification / FP-FN galleries, and structured JSON reports.
 - **Real-Time Deployment (`deploy` & `deploy-headless`):** Single-stage (`detector_only` / `classifier_only`) or two-stage pipelines over single or multiple cameras, RTSP streams, video files, and image folders — rendered via a native OpenCV window, `--stream-to-browser` MJPEG UI, or headless FastAPI JSON query endpoints with persistent object tracking.
-- **Production Export & Profiling:** Export checkpoints to **ONNX**, **TorchScript**, or **INT8 dynamic quantized** weights via `vision-trains export`, and profile runs with `pyinstrument`.
+- **Production Export & Profiling:** Export checkpoints to **ONNX**, **`torch.export` (`.pt2`)**, or **INT8 dynamic quantized** weights via `vision-trains export`, and profile runs with `pyinstrument`.
 
 ---
 
@@ -32,7 +32,7 @@ flowchart LR
     F --> H["DetectorModel\n(mAP@50:95)"]
     G --> I["Lightning Trainer\nTensorBoard / Grad-CAM\nError Analysis"]
     H --> I
-    I --> J["vision-trains export\nONNX | TorchScript | INT8"]
+    I --> J["vision-trains export\nONNX | torch.export | INT8"]
     I --> K["vision-trains deploy\nOpenCV | Browser | Headless API"]
 ```
 

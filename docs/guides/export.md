@@ -9,7 +9,7 @@ Export any trained classifier, object detector, or custom-registered backbone to
 | Format (`--format`) | Artifact | Best For | Validation Performed |
 | --- | --- | --- | --- |
 | `onnx` (default) | `.onnx` | Cross-platform inference (ONNX Runtime, TensorRT, OpenVINO) | `onnx.checker.check_model` |
-| `torchscript` | `.pt` | Pure PyTorch C++ / LibTorch or Python deployment without source code | Round-trip `torch.jit.load` |
+| `torch_export` | `.pt2` | Pure PyTorch deployment (`ExportedProgram`) without model source code | Round-trip `torch.export.load` + forward pass |
 | `quantized_dynamic` | `.pt` | Lightweight CPU deployment with INT8 dynamically quantized `nn.Linear` layers | Artifact verification |
 
 ---
@@ -20,8 +20,8 @@ Export any trained classifier, object detector, or custom-registered backbone to
 # Export from a pipeline YAML + trained checkpoint (reuses YAML resize & normalization stats)
 vision-trains export -c pipeline.yml --checkpoint best.ckpt --format onnx -o model.onnx
 
-# Export directly by backbone and class count to TorchScript
-vision-trains export -b mobilenet_v3_small -n 7 --checkpoint best.ckpt --format torchscript --height 128 --width 128 -o model.pt
+# Export directly by backbone and class count to torch.export (.pt2)
+vision-trains export -b mobilenet_v3_small -n 7 --checkpoint best.ckpt --format torch_export --height 128 --width 128 -o model.pt2
 
 # Export a dynamically INT8-quantized CPU artifact
 vision-trains export -b resnet18 -n 7 --checkpoint best.ckpt --format quantized_dynamic -o model_int8.pt

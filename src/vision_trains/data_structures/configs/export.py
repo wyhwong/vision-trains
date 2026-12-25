@@ -6,7 +6,7 @@ from vision_trains.data_structures.configs.model import ModelConfig
 
 
 class ExportConfig(BaseDataModel):
-    """Configuration for exporting a trained or initialized model to ONNX, TorchScript, or quantized weights."""
+    """Configuration for exporting a trained or initialized model to ONNX, torch.export, or quantized weights."""
 
     model: ModelConfig
     output_path: str
@@ -14,7 +14,7 @@ class ExportConfig(BaseDataModel):
     input_height: PositiveInt = 224
     input_width: PositiveInt = 224
     batch_size: PositiveInt = 1
-    opset_version: PositiveInt = 17
+    opset_version: PositiveInt = 18
     dynamic_batch: bool = True
     half: bool = False
     device: str = "cpu"

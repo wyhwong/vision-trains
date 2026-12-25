@@ -214,7 +214,7 @@ python -m vision_trains get-output-mapping --dir-path ./path/to/train_dataset
 # Run training / evaluation
 vision-trains run -c pipeline.yml -o ./output
 
-# Export a trained checkpoint to ONNX, TorchScript, or dynamic INT8
+# Export a trained checkpoint to ONNX, torch.export (.pt2), or dynamic INT8
 vision-trains export -c pipeline.yml --checkpoint ./output/best.ckpt --format onnx -o model.onnx
 
 # Deploy live to a native OpenCV window or stream to a web browser

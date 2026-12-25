@@ -228,7 +228,7 @@ flowchart LR
 flowchart LR
     A["1. Prepare Dataset"] --> B["2. Inspect Stats\ncompute-mean-and-std\nget-output-mapping"]
     B --> C["3. Train & Evaluate\nvision-trains run\n(+ Grad-CAM & Error Analysis)"]
-    C --> D["4. Export (Optional)\nvision-trains export\nONNX | TorchScript | INT8"]
+    C --> D["4. Export (Optional)\nvision-trains export\nONNX | torch.export | INT8"]
     C --> E["5. Deploy Live\nvision-trains deploy\nOpenCV | --stream-to-browser | Headless"]
 ```
 

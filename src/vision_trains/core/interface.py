@@ -169,6 +169,6 @@ class ModelInterface:
 
     @staticmethod
     def export(export_config: ExportConfig) -> ExportResult:
-        """Export a classifier or detector checkpoint/model to ONNX, TorchScript, or quantized INT8."""
+        """Export a classifier or detector checkpoint/model to ONNX, torch.export (.pt2), or quantized INT8."""
 
         return ModelExporter.export(export_config=export_config)

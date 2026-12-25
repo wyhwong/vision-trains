@@ -239,7 +239,7 @@ vision-trains deploy-headless \
 
 ## Bonus: Export to ONNX
 
-Export any checkpoint to ONNX, TorchScript, or dynamic INT8 in one command (see the [Model Export Guide](../guides/export.md)):
+Export any checkpoint to ONNX, `torch.export`, or dynamic INT8 in one command (see the [Model Export Guide](../guides/export.md)):
 
 ```bash
 CLS_CKPT=$(ls -t output/train-tutorial-classifier/*/best.ckpt | head -n 1)

@@ -11,7 +11,7 @@
 | `vision-trains run` | Execute classification or detection training and/or evaluation from YAML | Core |
 | `vision-trains deploy` | Live real-time deployment in an OpenCV window or `--stream-to-browser` | `[inference]` |
 | `vision-trains deploy-headless` | Headless real-time deployment (stdout JSON lines or JSON-only FastAPI) | `[inference]` |
-| `vision-trains export` | Export a checkpoint or model to ONNX, TorchScript, or dynamic INT8 | Core |
+| `vision-trains export` | Export a checkpoint or model to ONNX, `torch.export`, or dynamic INT8 | Core |
 | `vision-trains preset list` | List built-in starter presets by category | Core |
 | `vision-trains preset export` | Export a built-in starter preset to YAML | Core |
 | `vision-trains compute-mean-and-std` | Compute RGB channel mean & std for `ImageFolder` or COCO datasets | Core |
@@ -66,7 +66,7 @@ vision-trains deploy-headless --preset deploy_realtime_fast --source 0 --with-fa
 
 ```bash
 vision-trains export -c pipeline.yml --checkpoint best.ckpt --format onnx -o model.onnx
-vision-trains export -b mobilenet_v3_small -n 7 --checkpoint best.ckpt --format torchscript --height 128 --width 128 -o model.pt
+vision-trains export -b mobilenet_v3_small -n 7 --checkpoint best.ckpt --format torch_export --height 128 --width 128 -o model.pt2
 ```
 
 | Option | Default | Description |
@@ -76,10 +76,10 @@ vision-trains export -b mobilenet_v3_small -n 7 --checkpoint best.ckpt --format 
 | `-n, --num-classes INT` | `None` | Number of foreground classes (required if `-c` omitted). |
 | `--checkpoint / --checkpoint-path PATH` | `None` | Path to a trained `.ckpt` file. |
 | `--weights TAG` | `None` | Optional TorchVision pretrained weights tag. |
-| `--format FMT` | `onnx` | `onnx`, `torchscript`, or `quantized_dynamic`. |
-| `-o, --output-path PATH` | *Required* | Destination artifact path (`.onnx` or `.pt`). |
+| `--format FMT` | `onnx` | `onnx`, `torch_export`, or `quantized_dynamic`. |
+| `-o, --output-path PATH` | *Required* | Destination artifact path (`.onnx`, `.pt2`, or `.pt`). |
 | `--height INT` / `--width INT` | `224` / config | Dummy input tensor spatial dimensions. |
-| `--batch-size INT` / `--opset INT` | `1` / `17` | Export batch size and ONNX opset version. |
+| `--batch-size INT` / `--opset INT` | `1` / `18` | Export batch size and ONNX opset version. |
 | `--dynamic-batch / --no-dynamic-batch` | `True` | Enable dynamic batch axis for ONNX classification exports. |
 | `--half` | `False` | Cast model and dummy input tensor to FP16 before export. |
 | `-d, --device DEV` | `cpu` | Target export device (`cpu`, `cuda`, `mps`). |

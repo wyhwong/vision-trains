@@ -44,7 +44,7 @@ class ExportFormat(enum.StrEnum):
     """Supported model export formats."""
 
     ONNX = "onnx"
-    TORCHSCRIPT = "torchscript"
+    TORCH_EXPORT = "torch_export"
     QUANTIZED_DYNAMIC = "quantized_dynamic"
 
 

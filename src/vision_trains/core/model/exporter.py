@@ -1,4 +1,4 @@
-"""Model exporter supporting ONNX, TorchScript, and dynamic INT8 quantization."""
+"""Model exporter supporting ONNX, torch.export (.pt2), and dynamic INT8 quantization."""
 
 import os
 import warnings
@@ -57,11 +57,11 @@ class ModelExporter:
                 export_config=export_config,
                 is_detector=is_detector,
             )
-        elif export_config.export_format is C.ExportFormat.TORCHSCRIPT:
-            validated = ModelExporter._export_torchscript(
+        elif export_config.export_format is C.ExportFormat.TORCH_EXPORT:
+            validated = ModelExporter._export_torch_export(
                 model=lightning_model,
                 sample=sample,
-                output_path=export_config.output_path,
+                export_config=export_config,
                 is_detector=is_detector,
             )
         elif export_config.export_format is C.ExportFormat.QUANTIZED_DYNAMIC:
@@ -93,28 +93,47 @@ class ModelExporter:
         )
 
     @staticmethod
+    def _prepare_dynamic_batch(
+        sample: torch.Tensor,
+        dynamic_batch: bool,
+        is_detector: bool,
+    ) -> tuple[torch.Tensor, tuple[dict[int, object]] | None]:
+        """Prepare sample tensor and dynamic_shapes tuple for torch.export-based exporters.
+
+        Uses batch size >= 2 when ``dynamic_batch`` is enabled to avoid PyTorch's 0/1
+        dimension specialization when tracing with a single-item batch.
+        """
+
+        if is_detector or not dynamic_batch:
+            return sample, None
+        export_sample = sample if sample.shape[0] >= 2 else sample.expand(2, *sample.shape[1:]).clone()
+        return export_sample, ({0: torch.export.Dim.DYNAMIC},)
+
+    @staticmethod
     def _export_onnx(
         model: nn.Module,
         sample: torch.Tensor,
         export_config: ExportConfig,
         is_detector: bool,
     ) -> bool:
-        """Export model to ONNX and verify the graph with onnx.checker when available."""
+        """Export model to ONNX via the torch.export-based exporter and verify with onnx.checker."""
 
-        dynamic_axes = None
-        if not is_detector and export_config.dynamic_batch:
-            dynamic_axes = {"input": {0: "batch_size"}, "output": {0: "batch_size"}}
+        export_sample, dynamic_shapes = ModelExporter._prepare_dynamic_batch(
+            sample=sample,
+            dynamic_batch=export_config.dynamic_batch,
+            is_detector=is_detector,
+        )
 
         with torch.no_grad():
             torch.onnx.export(
                 model,
-                (sample,),
+                (export_sample,),
                 export_config.output_path,
                 input_names=["input"],
                 output_names=None if is_detector else ["output"],
-                dynamic_axes=dynamic_axes,
+                dynamic_shapes=dynamic_shapes,
                 opset_version=export_config.opset_version,
-                dynamo=False,
+                dynamo=True,
             )
 
         try:
@@ -128,26 +147,34 @@ class ModelExporter:
             return False
 
     @staticmethod
-    def _export_torchscript(
+    def _export_torch_export(
         model: nn.Module,
         sample: torch.Tensor,
-        output_path: str,
+        export_config: ExportConfig,
         is_detector: bool,
     ) -> bool:
-        """Export model to TorchScript (.pt) via tracing (classifiers) or scripting (detectors)."""
+        """Export model to a serialized torch.export ExportedProgram (.pt2)."""
+
+        raw_module: nn.Module = getattr(model, "_detector" if is_detector else "_classifier", model)
+        export_sample, dynamic_shapes = ModelExporter._prepare_dynamic_batch(
+            sample=sample,
+            dynamic_batch=export_config.dynamic_batch,
+            is_detector=is_detector,
+        )
 
         with torch.no_grad():
-            if is_detector:
-                raw_detector = getattr(model, "_detector", model)
-                scripted = torch.jit.script(raw_detector)
-            else:
-                raw_classifier = getattr(model, "_classifier", model)
-                scripted = torch.jit.trace(raw_classifier, sample)
-            scripted.save(output_path)
+            exported = torch.export.export(
+                raw_module,
+                (export_sample,),
+                dynamic_shapes=dynamic_shapes,
+                strict=False,
+            )
+            torch.export.save(exported, export_config.output_path)
 
-        # Quick round-trip load verification
-        loaded = torch.jit.load(output_path, map_location=sample.device)
-        loaded.eval()
+        # Quick round-trip load and inference verification
+        loaded = torch.export.load(export_config.output_path)
+        with torch.no_grad():
+            loaded.module()(sample)
         return True
 
     @staticmethod

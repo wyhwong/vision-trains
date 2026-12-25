@@ -180,12 +180,12 @@ Used programmatically via `ModelInterface.export(ExportConfig(...))` or via `vis
 | Parameter | Description | Type | Default | Choices |
 | --- | --- | --- | --- | --- |
 | `model` | Backbone, class count, and optional `.ckpt` path | `ModelConfig` | *Required* | `ModelConfig` |
-| `output_path` | Destination artifact path (`.onnx` or `.pt`) | `str` | *Required* | Non-empty file path |
-| `export_format` | Target artifact format | `str` | `"onnx"` | `onnx`, `torchscript`, `quantized_dynamic` |
+| `output_path` | Destination artifact path (`.onnx`, `.pt2`, or `.pt`) | `str` | *Required* | Non-empty file path |
+| `export_format` | Target artifact format | `str` | `"onnx"` | `onnx`, `torch_export`, `quantized_dynamic` |
 | `input_height` | Dummy input tensor height | `int` | `224` | Positive integer |
 | `input_width` | Dummy input tensor width | `int` | `224` | Positive integer |
 | `batch_size` | Dummy export batch size | `int` | `1` | Positive integer |
-| `opset_version` | ONNX opset version | `int` | `17` | Positive integer |
+| `opset_version` | ONNX opset version | `int` | `18` | Positive integer |
 | `dynamic_batch` | Enable dynamic batch axis on ONNX classification exports | `bool` | `true` | `true`, `false` |
 | `half` | Cast weights & sample tensor to FP16 before export | `bool` | `false` | `true`, `false` |
 | `device` | Device used during export (`quantized_dynamic` always uses CPU) | `str` | `"cpu"` | `cpu`, `cuda`, `mps` |

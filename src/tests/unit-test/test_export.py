@@ -35,8 +35,8 @@ def _register_export_model():
     registry.unregister_backbone("export_mini_cnn")
 
 
-def test_model_exporter_onnx_torchscript_and_quantized(tmp_path: Path) -> None:
-    """ModelExporter exports ONNX, TorchScript, and dynamically quantized INT8 artifacts."""
+def test_model_exporter_onnx_torch_export_and_quantized(tmp_path: Path) -> None:
+    """ModelExporter exports ONNX, torch.export (.pt2), and dynamically quantized INT8 artifacts."""
 
     model_cfg = ModelConfig(backbone="export_mini_cnn", num_classes=3, weights=None)
 
@@ -56,21 +56,21 @@ def test_model_exporter_onnx_torchscript_and_quantized(tmp_path: Path) -> None:
     assert res_onnx.validated is True
     assert res_onnx.input_shape == [1, 3, 32, 32]
 
-    # 2. TorchScript
-    ts_out = tmp_path / "mini_ts.pt"
-    res_ts = ModelInterface.export(
+    # 2. torch.export (ExportedProgram)
+    pt2_out = tmp_path / "mini.pt2"
+    res_pt2 = ModelInterface.export(
         ExportConfig(
             model=model_cfg,
-            output_path=str(ts_out),
-            export_format=constants.ExportFormat.TORCHSCRIPT,
+            output_path=str(pt2_out),
+            export_format=constants.ExportFormat.TORCH_EXPORT,
             input_height=32,
             input_width=32,
         )
     )
-    assert ts_out.is_file()
-    assert res_ts.validated is True
-    loaded_ts = torch.jit.load(str(ts_out))
-    assert loaded_ts(torch.rand(2, 3, 32, 32)).shape == (2, 3)
+    assert pt2_out.is_file()
+    assert res_pt2.validated is True
+    loaded_ep = torch.export.load(str(pt2_out))
+    assert loaded_ep.module()(torch.rand(2, 3, 32, 32)).shape == (2, 3)
 
     # 3. Dynamic INT8 Quantization
     q_out = tmp_path / "mini_int8.pt"
@@ -92,8 +92,8 @@ def test_cli_export_command_with_flags_and_pipeline_yml(tmp_path: Path) -> None:
 
     runner = CliRunner()
 
-    # 1. Direct CLI flags (TorchScript)
-    out_pt = tmp_path / "cli_model.pt"
+    # 1. Direct CLI flags (torch.export)
+    out_pt2 = tmp_path / "cli_model.pt2"
     res = runner.invoke(
         cli,
         [
@@ -103,17 +103,17 @@ def test_cli_export_command_with_flags_and_pipeline_yml(tmp_path: Path) -> None:
             "--num-classes",
             "2",
             "--format",
-            "torchscript",
+            "torch_export",
             "--height",
             "24",
             "--width",
             "24",
             "-o",
-            str(out_pt),
+            str(out_pt2),
         ],
     )
     assert res.exit_code == 0, res.output
-    assert out_pt.is_file()
+    assert out_pt2.is_file()
     assert "Exported 'export_mini_cnn'" in res.output
 
     # 2. From existing pipeline YAML config (ONNX)

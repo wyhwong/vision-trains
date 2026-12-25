@@ -38,7 +38,7 @@ from vision_trains import ModelInterface, constants
 | `__init__` | `(preprocessing_config: PreprocessingConfig, task: TaskType = TaskType.CLASSIFICATION)` | Configure task type and `torchvision.transforms.v2` preprocessing pipeline. |
 | `train` | `(training_config, model_config, dataloader_config, output_dir)` | Run Lightning training with TensorBoard logging, early stopping, checkpointing, and optional ONNX export. |
 | `evaluate` | `(evaluation_config, dataloader_config, output_dir)` | Evaluate one or more checkpoints with optional Grad-CAM explainability and error analysis reports. |
-| `export` *(static)* | `(export_config: ExportConfig) -> ExportResult` | Export a checkpoint or model to `onnx`, `torchscript`, or `quantized_dynamic` INT8. |
+| `export` *(static)* | `(export_config: ExportConfig) -> ExportResult` | Export a checkpoint or model to `onnx`, `torch_export`, or `quantized_dynamic` INT8. |
 | `deploy` *(static)* | `(inference_config: InferenceConfig, max_frames: int | None = None)` | Deploy live video to a native OpenCV window (default) or browser MJPEG UI (`stream_to_browser=True`). |
 | `deploy_headless` *(static)* | `(inference_config: InferenceConfig, max_frames: int | None = None)` | Run headless inference printing JSON lines or serving a FastAPI JSON API (`enable_query_endpoints=True`). |
 | `compute_mean_and_std` *(static)* | `(dirpath: str) -> dict[str, list[float]]` | Compute RGB channel `{"mean": [...], "std": [...]}` for ImageFolder or COCO datasets. |
@@ -172,7 +172,7 @@ blended_rgb = overlay_cam_on_image(rgb_uint8, heatmap, alpha=0.45)
 
 | Symbol | Module | Description |
 | --- | --- | --- |
-| `ModelExporter.export(export_config) -> ExportResult` | `vision_trains.core.model` | Export classifiers/detectors to ONNX, TorchScript, or dynamic INT8. |
+| `ModelExporter.export(export_config) -> ExportResult` | `vision_trains.core.model` | Export classifiers/detectors to ONNX, `torch.export`, or dynamic INT8. |
 | `FocalLoss(gamma=2.0, weight=None, label_smoothing=0.0)` | `vision_trains.core.model` | Multi-class focal loss supporting hard labels and soft MixUp/CutMix targets. |
 | `build_classification_loss(...)` | `vision_trains.core.model.losses` | Build `SoftTargetCrossEntropy` or `FocalLoss`. |
 | `apply_mixup_cutmix(x, y, num_classes, mixup_alpha=0.0, cutmix_alpha=0.0)` | `vision_trains.core.model.losses` | Batch-level MixUp / CutMix augmentation returning `(mixed_x, soft_targets)`. |

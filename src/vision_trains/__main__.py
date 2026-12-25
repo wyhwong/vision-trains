@@ -151,11 +151,13 @@ def profile(config_path: str, output_dir: str, interval: float, show_all: bool, 
     show_default=True,
     help="Target export format.",
 )
-@click.option("--output-path", "-o", required=True, type=str, help="Destination artifact file path (.onnx / .pt).")
+@click.option(
+    "--output-path", "-o", required=True, type=str, help="Destination artifact file path (.onnx / .pt2 / .pt)."
+)
 @click.option("--height", default=None, type=int, help="Input tensor height (defaults to config resize or 224).")
 @click.option("--width", default=None, type=int, help="Input tensor width (defaults to config resize or 224).")
 @click.option("--batch-size", default=1, type=int, show_default=True, help="Dummy export batch size.")
-@click.option("--opset", "opset_version", default=17, type=int, show_default=True, help="ONNX opset version.")
+@click.option("--opset", "opset_version", default=18, type=int, show_default=True, help="ONNX opset version.")
 @click.option(
     "--dynamic-batch/--no-dynamic-batch",
     default=True,
@@ -180,11 +182,11 @@ def export_model(
     half: bool,
     device: str,
 ) -> None:
-    """Export a classifier or detector checkpoint/model to ONNX, TorchScript, or quantized INT8.
+    """Export a classifier or detector checkpoint/model to ONNX, torch.export (.pt2), or quantized INT8.
 
     Examples:
         >>> vision-trains export -c pipeline.yml --checkpoint best.ckpt -o model.onnx
-        >>> vision-trains export -b mobilenet_v3_small -n 5 --checkpoint best.ckpt --format torchscript -o model.pt
+        >>> vision-trains export -b mobilenet_v3_small -n 5 --checkpoint best.ckpt --format torch_export -o model.pt2
         >>> vision-trains export -b resnet18 -n 10 --format quantized_dynamic -o model_int8.pt
     """
 

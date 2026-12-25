@@ -7,7 +7,7 @@
 [![CI](https://github.com/wyhwong/vision-trains/actions/workflows/cicd_pipeline.yml/badge.svg)](https://github.com/wyhwong/vision-trains/actions/workflows/cicd_pipeline.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://wyhwong.github.io/vision-trains/)
 
-vision-trains is a YAML-driven PyTorch & PyTorch Lightning framework to fine-tune state-of-the-art **image classification** and **object detection** models, inspired by NVIDIA TAO with flexible `torchvision.transforms.v2` augmentations, Pydantic-validated configs, ONNX/TorchScript/INT8 export, and rich TensorBoard diagnostics.
+vision-trains is a YAML-driven PyTorch & PyTorch Lightning framework to fine-tune state-of-the-art **image classification** and **object detection** models, inspired by NVIDIA TAO with flexible `torchvision.transforms.v2` augmentations, Pydantic-validated configs, ONNX/`torch.export`/INT8 export, and rich TensorBoard diagnostics.
 
 > **Goal:** Get config ready, get dataset ready, no coding (hopefully :D), start PyTorch training.
 
